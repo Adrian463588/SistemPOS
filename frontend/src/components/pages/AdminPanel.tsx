@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { useAppState } from '../../context/AppStateContext';
-import { apiService } from '../../services/api';
+import { defaultTargetTemplates } from '../../services/mockDataSeeder';
 
 export const AdminPanel: React.FC = () => {
-  const { branches, targets, updateBranchTargets, triggerReload } = useAppState();
+  const { branches, targets, updateBranchTargets } = useAppState();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [successBanner, setSuccessBanner] = useState<string | null>(null);
@@ -61,9 +61,39 @@ export const AdminPanel: React.FC = () => {
 
   const processCSVUpload = async (filename: string) => {
     try {
-      const res = await apiService.bulkUploadTargets(filename);
-      triggerReload();
-      setSuccessBanner(`Upload Successful: "${filename}" processed. Targets updated for branch ${res.updatedBranchId}.`);
+      // Simulate API lag for premium UX loader
+      await new Promise(resolve => setTimeout(resolve, 800));
+
+      // Choose a branch to update. We try to parse branch ID from filename (e.g. BR-001.csv)
+      // or default to a random branch.
+      let branchId = 'BR-001';
+      const fileBranchMatch = filename.toUpperCase().match(/(BR-\d{3})/);
+      if (fileBranchMatch && fileBranchMatch[0]) {
+        branchId = fileBranchMatch[0];
+      } else {
+        // Pick a random branch from available branches
+        const randomBranch = branches[Math.floor(Math.random() * branches.length)];
+        if (randomBranch) {
+          branchId = randomBranch.Branch_ID;
+        }
+      }
+
+      const branchObj = branches.find(b => b.Branch_ID === branchId);
+      if (!branchObj) {
+        throw new Error(`Branch ID ${branchId} parsed from file name "${filename}" is invalid.`);
+      }
+
+      const template = defaultTargetTemplates[branchId] || { Weekday: 15000000, Weekend: 20000000, Holiday: 22000000 };
+      
+      // Simulate target changes (e.g. drift around template)
+      const drift = 0.95 + Math.random() * 0.1; // 95% to 105% of template
+      const newWeekday = Math.round(template.Weekday * drift);
+      const newWeekend = Math.round(template.Weekend * drift);
+      const newHoliday = Math.round(template.Holiday * drift);
+
+      updateBranchTargets(branchId, newWeekday, newWeekend, newHoliday);
+
+      setSuccessBanner(`Upload Successful: "${filename}" processed locally. Targets updated for branch ${branchId} (${branchObj.Branch_Name}).`);
       setTimeout(() => setSuccessBanner(null), 4000);
     } catch (err: any) {
       console.error('Failed to upload targets:', err);

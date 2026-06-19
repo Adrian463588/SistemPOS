@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSalesData } from '../../hooks/useSalesData';
 import { useAppState } from '../../context/AppStateContext';
-import { apiService } from '../../services/api';
+import { SalesCalculator } from '../../services/salesCalculator';
 import { ResponsiveContainer, BarChart, Bar, Cell, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
 
 const ANCHOR_DATE = '2026-06-19';
@@ -14,7 +14,7 @@ interface HourlyData {
 
 export const BranchTracker: React.FC = () => {
   const { activeBranchIds } = useSalesData();
-  const { branches, targets, reloadTrigger } = useAppState();
+  const { branches, targets, calendar, sales, reloadTrigger } = useAppState();
   
   const [syncing, setSyncing] = useState(false);
   const [syncedMsg, setSyncedMsg] = useState(false);
@@ -31,26 +31,30 @@ export const BranchTracker: React.FC = () => {
 
   const branchObj = branches.find(b => b.Branch_ID === activeBranchId);
 
-  // Fetch hourly sales trend from backend
+  // Generate hourly sales synchronously
   useEffect(() => {
-    const fetchHourlyData = async () => {
-      setIsLoadingHourly(true);
-      setHourlyError(null);
-      try {
-        const data = await apiService.getHourlySales(activeBranchId, ANCHOR_DATE);
+    setIsLoadingHourly(true);
+    setHourlyError(null);
+    try {
+      if (activeBranchId && sales.length > 0) {
+        const data = SalesCalculator.generateHourlySales(
+          activeBranchId,
+          sales,
+          targets,
+          calendar,
+          ANCHOR_DATE
+        );
         setHourlyData(data);
-      } catch (err: any) {
-        console.error('Failed to fetch hourly sales:', err);
-        setHourlyError(err.message || 'Failed to load hourly performance data.');
-      } finally {
-        setIsLoadingHourly(false);
+      } else {
+        setHourlyData([]);
       }
-    };
-
-    if (activeBranchId) {
-      fetchHourlyData();
+    } catch (err: any) {
+      console.error('Failed to generate hourly sales:', err);
+      setHourlyError(err.message || 'Failed to generate hourly performance data.');
+    } finally {
+      setIsLoadingHourly(false);
     }
-  }, [activeBranchId, reloadTrigger]);
+  }, [activeBranchId, sales, targets, calendar, reloadTrigger]);
 
   // Find manager name mock based on branch
   const managers: Record<string, string> = {

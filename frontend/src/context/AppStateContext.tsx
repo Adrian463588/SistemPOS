@@ -1,18 +1,20 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import type { Regional, Branch, Target, RoleType, UserRole, GlobalFilters } from '../models/types';
-import { apiService } from '../services/api';
+import type { Regional, Branch, Calendar, Target, Sale, RoleType, UserRole, GlobalFilters } from '../models/types';
+import { MockDataSeeder, ANCHOR_DATE } from '../services/mockDataSeeder';
 
 interface AppStateContextType {
   role: RoleType;
   rolesList: UserRole[];
   currentRoleProfile: UserRole;
-  setRole: (role: RoleType) => Promise<void>;
+  setRole: (role: RoleType) => void;
   regionals: Regional[];
   branches: Branch[];
+  calendar: Calendar[];
   targets: Target[];
+  sales: Sale[];
   filters: GlobalFilters;
   setFilters: React.Dispatch<React.SetStateAction<GlobalFilters>>;
-  updateBranchTargets: (branchId: string, weekday: number, weekend: number, holiday: number) => Promise<void>;
+  updateBranchTargets: (branchId: string, weekday: number, weekend: number, holiday: number) => void;
   resetToDefaults: () => void;
   isLoadingMeta: boolean;
   metaError: string | null;
@@ -62,9 +64,13 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return !!localStorage.getItem('auth_token');
   });
 
+  // Client side data states loaded via local seeder
   const [regionals, setRegionals] = useState<Regional[]>([]);
   const [branches, setBranches] = useState<Branch[]>([]);
+  const [calendar, setCalendar] = useState<Calendar[]>([]);
   const [targets, setTargets] = useState<Target[]>([]);
+  const [sales, setSales] = useState<Sale[]>([]);
+
   const [isLoadingMeta, setIsLoadingMeta] = useState(true);
   const [metaError, setMetaError] = useState<string | null>(null);
   const [reloadTrigger, setReloadTrigger] = useState(0);
@@ -81,48 +87,11 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const triggerReload = () => setReloadTrigger(prev => prev + 1);
 
-  // Authenticate and fetch metadata & targets
-  const authenticateAndFetchMeta = async (selectedRole: RoleType) => {
-    setIsLoadingMeta(true);
-    setMetaError(null);
-    try {
-      const usernameMap: Record<RoleType, string> = {
-        Budi: 'budi',
-        Siti: 'siti',
-        Andi: 'andi'
-      };
-
-      const loginRes = await apiService.login(usernameMap[selectedRole]);
-      localStorage.setItem('auth_token', loginRes.token);
-      localStorage.setItem('user_profile', JSON.stringify(loginRes.user));
-      localStorage.setItem('app_role', selectedRole);
-
-      // Now fetch metadata regionals, branches, and targets with the new auth headers active
-      const [regs, brs, tgts] = await Promise.all([
-        apiService.getMetaRegionals(),
-        apiService.getMetaBranches(),
-        apiService.getTargets()
-      ]);
-
-      setRegionals(regs);
-      setBranches(brs);
-      setTargets(tgts);
-      setIsAuthenticated(true);
-    } catch (err: any) {
-      console.error('Authentication or metadata load failed:', err);
-      setMetaError(err.message || 'Failed to authenticate with backend.');
-      setIsAuthenticated(false);
-    } finally {
-      setIsLoadingMeta(false);
-    }
-  };
-
   // Switch role action
-  const setRole = async (newRole: RoleType) => {
+  const setRole = (newRole: RoleType) => {
     setRoleState(newRole);
-    await authenticateAndFetchMeta(newRole);
-
     const profile = rolesList.find(r => r.role === newRole)!;
+    
     setFilters(prev => {
       let regionalId = prev.regionalId;
       let branchId = prev.branchId;
@@ -145,38 +114,47 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         branchId
       };
     });
-    
     triggerReload();
   };
 
-  // Real credentials login function
+  // Client-side mock login credentials check
   const login = async (username: string) => {
     setIsLoadingMeta(true);
     setMetaError(null);
+    
+    // Artificial small delay for premium UX loader
+    await new Promise(resolve => setTimeout(resolve, 600));
+
     try {
-      const loginRes = await apiService.login(username); // Wait, apiService.login already passes 'password123' if using default seeder.
-      localStorage.setItem('auth_token', loginRes.token);
-      localStorage.setItem('user_profile', JSON.stringify(loginRes.user));
-      localStorage.setItem('app_role', loginRes.user.role);
+      const lowerUser = username.trim().toLowerCase();
+      const profile = rolesList.find(r => r.role.toLowerCase() === lowerUser || r.name.toLowerCase().includes(lowerUser));
+      
+      if (!profile) {
+        throw new Error('Invalid username or password.');
+      }
 
-      setRoleState(loginRes.user.role);
+      localStorage.setItem('auth_token', 'mock_token_for_demo_' + profile.role);
+      localStorage.setItem('user_profile', JSON.stringify({
+        username: profile.role.toLowerCase(),
+        name: profile.name,
+        role: profile.role,
+        title: profile.title
+      }));
+      localStorage.setItem('app_role', profile.role);
 
-      // Now fetch metadata regionals, branches, and targets with the new auth headers active
-      const [regs, brs, tgts] = await Promise.all([
-        apiService.getMetaRegionals(),
-        apiService.getMetaBranches(),
-        apiService.getTargets()
-      ]);
+      setRoleState(profile.role);
 
-      setRegionals(regs);
-      setBranches(brs);
-      setTargets(tgts);
+      // Load static data from seeder
+      setRegionals(MockDataSeeder.getRegionals());
+      setBranches(MockDataSeeder.getBranches());
+      setCalendar(MockDataSeeder.getCalendar());
+      setTargets(MockDataSeeder.getTargets());
+      setSales(MockDataSeeder.getSales());
 
       // Set filters based on role
-      const profile = rolesList.find(r => r.role === loginRes.user.role)!;
       setFilters({
         startDate: '2026-06-01',
-        endDate: '2026-06-19',
+        endDate: ANCHOR_DATE,
         regionalId: profile.allowedRegionalId || 'all',
         branchId: profile.allowedBranchId || 'all'
       });
@@ -200,7 +178,9 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     localStorage.removeItem('app_role');
     setRegionals([]);
     setBranches([]);
+    setCalendar([]);
     setTargets([]);
+    setSales([]);
     setIsAuthenticated(false);
   };
 
@@ -210,43 +190,59 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const savedRole = localStorage.getItem('app_role') as RoleType;
     if (token && savedRole) {
       setRoleState(savedRole);
-      authenticateAndFetchMeta(savedRole);
+      
+      // Load static data from seeder
+      setRegionals(MockDataSeeder.getRegionals());
+      setBranches(MockDataSeeder.getBranches());
+      setCalendar(MockDataSeeder.getCalendar());
+      setTargets(MockDataSeeder.getTargets());
+      setSales(MockDataSeeder.getSales());
+
+      const profile = rolesList.find(r => r.role === savedRole)!;
+      // Setup filters
+      setFilters({
+        startDate: '2026-06-01',
+        endDate: ANCHOR_DATE,
+        regionalId: profile.allowedRegionalId || 'all',
+        branchId: profile.allowedBranchId || 'all'
+      });
+
+      setIsAuthenticated(true);
     } else {
       setIsAuthenticated(false);
-      setIsLoadingMeta(false);
     }
+    setIsLoadingMeta(false);
   }, []);
 
-  // Reload targets list when reloadTrigger shifts
-  useEffect(() => {
-    const fetchTargetsOnly = async () => {
-      try {
-        const tgts = await apiService.getTargets();
-        setTargets(tgts);
-      } catch (err) {
-        console.error('Failed to reload targets:', err);
+  // Update target config locally
+  const updateBranchTargets = (branchId: string, weekday: number, weekend: number, holiday: number) => {
+    const updated = targets.map(t => {
+      if (t.Branch_ID === branchId) {
+        if (t.Date_Type === 'Weekday') return { ...t, Target_Amount: weekday };
+        if (t.Date_Type === 'Weekend') return { ...t, Target_Amount: weekend };
+        if (t.Date_Type === 'Holiday') return { ...t, Target_Amount: holiday };
       }
-    };
-    if (isAuthenticated) {
-      fetchTargetsOnly();
-    }
-  }, [reloadTrigger, isAuthenticated]);
+      return t;
+    });
 
-  // Update target config
-  const updateBranchTargets = async (branchId: string, weekday: number, weekend: number, holiday: number) => {
-    try {
-      await apiService.updateBranchTargets(branchId, weekday, weekend, holiday);
-      triggerReload();
-    } catch (err) {
-      console.error('Failed to update targets on backend:', err);
-      throw err;
-    }
+    setTargets(updated);
+    MockDataSeeder.saveTargets(updated);
+
+    // Re-seed sales records using MockDataSeeder to reflect new target calculations
+    MockDataSeeder.resetSeeder();
+    MockDataSeeder.saveTargets(updated);
+    const freshSales = MockDataSeeder.getSales();
+    setSales(freshSales);
+    triggerReload();
   };
 
   const resetToDefaults = () => {
+    MockDataSeeder.resetSeeder();
+    setTargets(MockDataSeeder.getTargets());
+    setSales(MockDataSeeder.getSales());
     setFilters({
       startDate: '2026-06-01',
-      endDate: '2026-06-19',
+      endDate: ANCHOR_DATE,
       regionalId: role === 'Budi' ? 'all' : 'REG-01',
       branchId: role === 'Andi' ? 'BR-001' : 'all'
     });
@@ -261,7 +257,9 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       setRole,
       regionals,
       branches,
+      calendar,
       targets,
+      sales,
       filters,
       setFilters,
       updateBranchTargets,

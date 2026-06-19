@@ -1,37 +1,21 @@
-import { useEffect, useState } from 'react';
+import { useMemo } from 'react';
 import { useAppState } from '../context/AppStateContext';
-import { apiService } from '../services/api';
+import { SalesCalculator } from '../services/salesCalculator';
 
 export const useSalesData = () => {
   const {
     regionals,
     branches,
+    calendar,
+    targets,
+    sales,
     filters,
     currentRoleProfile,
-    reloadTrigger
+    isLoadingMeta
   } = useAppState();
 
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  // Analytics states
-  const [kpis, setKpis] = useState({
-    totalSales: 0,
-    totalTarget: 0,
-    averageSalesPerDay: 0,
-    averageSalesPerMonth: 0,
-    achievementRate: 0
-  });
-
-  const [regionalContributions, setRegionalContributions] = useState<any[]>([]);
-  const [branchContributions, setBranchContributions] = useState<any[]>([]);
-  const [branchPerformanceMatrix, setBranchPerformanceMatrix] = useState<any[]>([]);
-  const [storeMaturityAnalytics, setStoreMaturityAnalytics] = useState<any[]>([]);
-  const [salesTrend, setSalesTrend] = useState<any[]>([]);
-  const [trendPeriod, setTrendPeriod] = useState<'MTD' | 'YTD'>('MTD');
-
   // Active branch IDs based on current filters and RBAC locks
-  const getActiveBranchIds = (): string[] => {
+  const activeBranchIds = useMemo(() => {
     let filteredBranches = [...branches];
 
     // Apply Regional filter
@@ -45,60 +29,102 @@ export const useSalesData = () => {
     }
 
     return filteredBranches.map(b => b.Branch_ID);
-  };
+  }, [branches, filters.regionalId, filters.branchId]);
 
-  const activeBranchIds = getActiveBranchIds();
+  // Active branches array
+  const activeBranches = useMemo(() => {
+    return branches.filter(b => activeBranchIds.includes(b.Branch_ID));
+  }, [branches, activeBranchIds]);
 
-  // Load analytics from API
-  useEffect(() => {
-    // Only fetch if authenticated (token exists)
-    const token = localStorage.getItem('auth_token');
-    if (!token) return;
+  // Filtered sales based on date range and branch ownership
+  const filteredSales = useMemo(() => {
+    return sales.filter(s => {
+      const isWithinDate = s.Date >= filters.startDate && s.Date <= filters.endDate;
+      const isWithinBranch = activeBranchIds.includes(s.Branch_ID);
+      return isWithinDate && isWithinBranch;
+    });
+  }, [sales, filters.startDate, filters.endDate, activeBranchIds]);
 
-    const fetchAnalytics = async () => {
-      setIsLoading(true);
-      setError(null);
-      try {
-        const [
-          kpiRes,
-          regionalRes,
-          branchContrRes,
-          branchPerfRes,
-          maturityRes,
-          trendRes
-        ] = await Promise.all([
-          apiService.getKPIs(filters),
-          apiService.getRegionalContributions(filters),
-          apiService.getBranchContributions(filters),
-          apiService.getBranchPerformance(filters),
-          apiService.getStoreMaturity(filters),
-          apiService.getSalesTrend(filters)
-        ]);
+  // Filtered calendar based on date range
+  const filteredCalendar = useMemo(() => {
+    return calendar.filter(c => c.Date >= filters.startDate && c.Date <= filters.endDate);
+  }, [calendar, filters.startDate, filters.endDate]);
 
-        setKpis(kpiRes);
-        setRegionalContributions(regionalRes);
-        setBranchContributions(branchContrRes);
-        setBranchPerformanceMatrix(branchPerfRes);
-        setStoreMaturityAnalytics(maturityRes);
-        setSalesTrend(trendRes.trend);
-        setTrendPeriod(trendRes.period);
-      } catch (err: any) {
-        console.error('Failed to load dashboard metrics:', err);
-        setError(err.message || 'Failed to retrieve sales data from server.');
-      } finally {
-        setIsLoading(false);
-      }
-    };
+  // Compute KPIs
+  const kpis = useMemo(() => {
+    return SalesCalculator.calculateDashboardKPIs(
+      filteredSales,
+      targets,
+      filteredCalendar,
+      activeBranchIds
+    );
+  }, [filteredSales, targets, filteredCalendar, activeBranchIds]);
 
-    fetchAnalytics();
-  }, [filters, reloadTrigger]);
+  // Compute Regional Contributions
+  const regionalContributions = useMemo(() => {
+    return SalesCalculator.calculateRegionalContributions(
+      filteredSales,
+      regionals,
+      activeBranches
+    );
+  }, [filteredSales, regionals, activeBranches]);
+
+  // Compute Branch Contributions
+  const branchContributions = useMemo(() => {
+    return SalesCalculator.calculateBranchContributions(
+      filteredSales,
+      activeBranches
+    );
+  }, [filteredSales, activeBranches]);
+
+  // Compute Branch Performance Matrix
+  const branchPerformanceMatrix = useMemo(() => {
+    return SalesCalculator.calculateBranchPerformanceMatrix(
+      filteredSales,
+      targets,
+      filteredCalendar,
+      activeBranches,
+      regionals
+    );
+  }, [filteredSales, targets, filteredCalendar, activeBranches, regionals]);
+
+  // Compute Store Maturity Analytics
+  const storeMaturityAnalytics = useMemo(() => {
+    return SalesCalculator.calculateStoreMaturityAnalytics(
+      filteredSales,
+      targets,
+      filteredCalendar,
+      activeBranches,
+      regionals
+    );
+  }, [filteredSales, targets, filteredCalendar, activeBranches, regionals]);
+
+  // Determine trend period
+  const trendPeriod = useMemo(() => {
+    const dateDiffMs = new Date(filters.endDate).getTime() - new Date(filters.startDate).getTime();
+    const dateDiffDays = dateDiffMs / (1000 * 60 * 60 * 24);
+    return dateDiffDays <= 60 ? 'MTD' : 'YTD';
+  }, [filters.startDate, filters.endDate]);
+
+  // Compute Sales Trend
+  const salesTrend = useMemo(() => {
+    return SalesCalculator.calculateSalesTrend(
+      filteredSales,
+      targets,
+      filteredCalendar,
+      activeBranchIds,
+      trendPeriod
+    );
+  }, [filteredSales, targets, filteredCalendar, activeBranchIds, trendPeriod]);
 
   // Selectable options for filters (RBAC enforced)
-  const selectableRegionals = currentRoleProfile?.allowedRegionalId
-    ? regionals.filter(r => r.Regional_ID === currentRoleProfile.allowedRegionalId)
-    : regionals;
+  const selectableRegionals = useMemo(() => {
+    return currentRoleProfile?.allowedRegionalId
+      ? regionals.filter(r => r.Regional_ID === currentRoleProfile.allowedRegionalId)
+      : regionals;
+  }, [regionals, currentRoleProfile]);
 
-  const selectableBranches = (() => {
+  const selectableBranches = useMemo(() => {
     let pool = [...branches];
     if (currentRoleProfile?.allowedRegionalId) {
       pool = pool.filter(b => b.Regional_ID === currentRoleProfile.allowedRegionalId);
@@ -110,7 +136,10 @@ export const useSalesData = () => {
       pool = pool.filter(b => b.Branch_ID === currentRoleProfile.allowedBranchId);
     }
     return pool;
-  })();
+  }, [branches, currentRoleProfile, filters.regionalId]);
+
+  const isLoading = isLoadingMeta || sales.length === 0;
+  const error = null;
 
   return {
     kpis,
