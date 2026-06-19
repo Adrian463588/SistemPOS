@@ -161,7 +161,7 @@ export const BranchTracker: React.FC = () => {
       {/* Context Header & Status */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 bg-surface-card p-6 rounded-xl border border-surface-overlay">
         <div>
-          <h2 className="text-display-sm font-display-sm text-on-surface mb-1">{branchObj.Branch_Name}</h2>
+          <h2 className="text-xl sm:text-headline-lg md:text-display-sm font-bold text-on-surface mb-1">{branchObj.Branch_Name}</h2>
           <p className="text-body-md font-body-md text-on-surface-variant flex items-center gap-2">
             <span className="material-symbols-outlined text-[16px]">person</span> Manager: {managerName}
             <span className="mx-2 text-outline-variant">|</span>
@@ -180,11 +180,11 @@ export const BranchTracker: React.FC = () => {
         <div className="md:col-span-8 bg-surface-card rounded-xl border border-surface-overlay p-6 flex flex-col gap-6">
           <div>
             <h3 className="text-headline-md font-headline-md text-on-surface mb-4">Daily Sales vs Target</h3>
-            <div className="flex items-end gap-3 mb-2">
-              <span className="text-display-lg font-display-lg text-on-surface font-data-mono">
+            <div className="flex items-wrap items-end gap-2 mb-2">
+              <span className="text-2xl sm:text-display-sm md:text-display-lg font-bold text-on-surface font-data-mono">
                 {formatIDR(actualSalesVal)}
               </span>
-              <span className="text-body-lg font-body-lg text-on-surface-variant mb-2 font-data-mono">
+              <span className="text-body-md sm:text-body-lg font-body-lg text-on-surface-variant mb-1 sm:mb-2 font-data-mono">
                 / {formatIDR(targetVal)}
               </span>
             </div>

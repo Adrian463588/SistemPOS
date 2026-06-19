@@ -42,12 +42,12 @@ export const RegionalMatrix: React.FC = () => {
       {/* Header Section */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mb-2">
         <div>
-          <h1 className="text-display-sm font-display-sm text-on-surface">{activeRegionName} Overview</h1>
+          <h1 className="text-2xl sm:text-display-sm font-bold text-on-surface">{activeRegionName} Overview</h1>
           <p className="text-body-md font-body-md text-on-surface-variant mt-1">
             Real-time performance matrix for {totalBranches} active branches in this scope.
           </p>
         </div>
-        <div className="flex items-center gap-2 bg-surface-card p-2 rounded border border-outline-variant select-none">
+        <div className="flex flex-wrap items-center gap-2 bg-surface-card p-2 rounded border border-outline-variant select-none">
           <span className="w-3 h-3 rounded-full bg-performance-champion"></span>
           <span className="text-label-sm font-label-sm text-on-surface mr-2">Champion</span>
           <span className="w-3 h-3 rounded-full bg-performance-healthy"></span>

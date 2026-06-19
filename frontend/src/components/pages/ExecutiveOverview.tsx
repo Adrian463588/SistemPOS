@@ -23,7 +23,7 @@ export const ExecutiveOverview: React.FC = () => {
       {/* Page Header */}
       <div className="flex justify-between items-end mb-2">
         <div>
-          <h1 className="text-display-sm font-display-sm text-on-surface">Executive Overview</h1>
+          <h1 className="text-2xl sm:text-display-sm font-bold text-on-surface">Executive Overview</h1>
           <p className="text-body-md font-body-md text-on-surface-variant mt-1">
             Single Source of Truth for Global Sales Performance ({filters.startDate} to {filters.endDate})
           </p>

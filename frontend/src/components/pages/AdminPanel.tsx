@@ -93,7 +93,7 @@ export const AdminPanel: React.FC = () => {
     <div className="flex flex-col gap-widget-gap animate-fadeIn select-none">
       {/* Page Header */}
       <div className="flex flex-col gap-stack-sm mb-2">
-        <h1 className="text-display-sm font-display-sm text-on-surface">Target Configuration</h1>
+        <h1 className="text-2xl sm:text-display-sm font-bold text-on-surface">Target Configuration</h1>
         <p className="text-body-md font-body-md text-on-surface-variant max-w-2xl">
           Master Data Management for F&amp;B Sales Analytics. Upload CSV files to bulk update target nominals or manually configure targets per Branch ID.
         </p>
