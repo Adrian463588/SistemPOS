@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Executive Overview - F&B Analytics</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary-fixed": "#d8e3fb",
+                        "surface-container-highest": "#273647",
+                        "on-primary-container": "#798098",
+                        "surface-tint": "#bec6e0",
+                        "inverse-primary": "#565e74",
+                        "primary-container": "#0f172a",
+                        "performance-champion": "#3B82F6",
+                        "performance-warning": "#F59E0B",
+                        "on-primary": "#283044",
+                        "on-background": "#d4e4fa",
+                        "outline": "#909097",
+                        "error": "#ffb4ab",
+                        "on-primary-fixed-variant": "#3f465c",
+                        "tertiary": "#bcc7de",
+                        "tertiary-container": "#0c1829",
+                        "surface-dim": "#051424",
+                        "on-tertiary-container": "#768197",
+                        "surface-card": "#1E293B",
+                        "tertiary-fixed-dim": "#bcc7de",
+                        "on-secondary-fixed": "#001e2c",
+                        "on-error": "#690005",
+                        "primary": "#bec6e0",
+                        "on-error-container": "#ffdad6",
+                        "secondary-container": "#00a6e0",
+                        "secondary": "#7bd0ff",
+                        "outline-variant": "#45464d",
+                        "error-container": "#93000a",
+                        "primary-fixed-dim": "#bec6e0",
+                        "surface-variant": "#273647",
+                        "inverse-surface": "#d4e4fa",
+                        "on-tertiary-fixed": "#111c2d",
+                        "surface-container-low": "#0d1c2d",
+                        "secondary-fixed": "#c4e7ff",
+                        "surface-bright": "#2c3a4c",
+                        "on-secondary-fixed-variant": "#004c69",
+                        "surface-container-lowest": "#010f1f",
+                        "on-surface": "#d4e4fa",
+                        "surface-container-high": "#1c2b3c",
+                        "surface": "#051424",
+                        "on-tertiary-fixed-variant": "#3c475a",
+                        "surface-overlay": "#334155",
+                        "on-tertiary": "#263143",
+                        "background": "#051424",
+                        "performance-healthy": "#22C55E",
+                        "on-secondary": "#00354a",
+                        "on-primary-fixed": "#131b2e",
+                        "secondary-fixed-dim": "#7bd0ff",
+                        "surface-container": "#122131",
+                        "on-secondary-container": "#00374d",
+                        "on-surface-variant": "#c6c6cd",
+                        "primary-fixed": "#dae2fd",
+                        "inverse-on-surface": "#233143",
+                        "performance-critical": "#EF4444"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "widget-gap": "16px",
+                        "stack-sm": "8px",
+                        "stack-md": "16px",
+                        "margin-edge": "32px",
+                        "touch-target": "44px",
+                        "gutter": "24px"
+                    },
+                    "fontFamily": {
+                        "label-sm": ["Inter"],
+                        "data-mono": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "display-sm": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "body-md": ["Inter"],
+                        "label-lg": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "body-lg": ["Inter"]
+                    },
+                    "fontSize": {
+                        "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+                        "data-mono": ["14px", { "lineHeight": "20px", "fontWeight": "700" }],
+                        "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "display-sm": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-lg": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+                        "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; background-color: #051424; color: #d4e4fa; }
+        .chart-bg { background-image: linear-gradient(to top right, #1E293B, #0F172A); }
+    </style>
+</head>
+<body class="bg-background text-on-surface antialiased flex">
+<!-- SideNavBar -->
+<nav class="hidden md:flex flex-col bg-surface-container-low dark:bg-surface-container-low border-r border-outline-variant fixed left-0 top-0 h-full w-64 pt-16 z-40">
+<div class="px-6 mb-8 flex flex-col gap-2">
+<h2 class="text-headline-md font-headline-md text-on-surface">F&B Operations</h2>
+<p class="text-label-sm font-label-sm text-on-surface-variant">Enterprise Analytics</p>
+</div>
+<ul class="flex flex-col flex-1">
+<li class="flex items-center gap-stack-md p-4 w-full text-performance-champion font-bold border-r-4 border-performance-champion bg-primary-container cursor-pointer">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">dashboard</span>
+<span class="text-label-lg font-label-lg">Executive Overview</span>
+</li>
+<li class="flex items-center gap-stack-md p-4 w-full text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest dark:hover:bg-surface-container-highest transition-all cursor-pointer">
+<span class="material-symbols-outlined">map</span>
+<span class="text-label-lg font-label-lg">Regional Matrix</span>
+</li>
+<li class="flex items-center gap-stack-md p-4 w-full text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest dark:hover:bg-surface-container-highest transition-all cursor-pointer">
+<span class="material-symbols-outlined">storefront</span>
+<span class="text-label-lg font-label-lg">Branch Tracker</span>
+</li>
+<li class="flex items-center gap-stack-md p-4 w-full text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest dark:hover:bg-surface-container-highest transition-all cursor-pointer">
+<span class="material-symbols-outlined">admin_panel_settings</span>
+<span class="text-label-lg font-label-lg">Admin Panel</span>
+</li>
+</ul>
+<div class="mt-auto border-t border-outline-variant pt-4 pb-4">
+<ul class="flex flex-col">
+<li class="flex items-center gap-stack-md p-4 w-full text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest dark:hover:bg-surface-container-highest transition-all cursor-pointer">
+<span class="material-symbols-outlined">help</span>
+<span class="text-label-lg font-label-lg">Support</span>
+</li>
+<li class="flex items-center gap-stack-md p-4 w-full text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest dark:hover:bg-surface-container-highest transition-all cursor-pointer">
+<span class="material-symbols-outlined">settings</span>
+<span class="text-label-lg font-label-lg">Settings</span>
+</li>
+</ul>
+</div>
+</nav>
+<div class="flex-1 flex flex-col md:ml-64 min-h-screen">
+<!-- TopAppBar Main -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-margin-edge h-touch-target bg-surface-dim dark:bg-surface-dim border-b border-outline-variant md:w-[calc(100%-16rem)]">
+<div class="flex items-center gap-4">
+<span class="text-headline-lg font-headline-lg text-primary dark:text-primary tracking-tight">Analytics Engine</span>
+</div>
+<div class="flex items-center gap-4 text-on-surface-variant">
+<span class="material-symbols-outlined cursor-pointer hover:bg-surface-variant p-2 rounded transition-colors active:opacity-80">notifications</span>
+<span class="material-symbols-outlined cursor-pointer hover:bg-surface-variant p-2 rounded transition-colors active:opacity-80">settings</span>
+<div class="w-8 h-8 rounded-full bg-surface-container-highest overflow-hidden border border-outline-variant ml-2">
+<img alt="User Profile" class="w-full h-full object-cover" data-alt="A highly detailed close-up portrait of a professional corporate executive wearing dark attire against a neutral gray background, illuminated with soft studio lighting emphasizing a focused and authoritative expression, suitable for a dark-mode enterprise application profile avatar." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD6IQ0PHv6ymdPOzlisLDYMVVn6pNp8K3KH7uheqxVKa-Va8fRFag1fCyQ-pQNYPpkN9bXtDmXLcbO8QTNo9cvHePIGApuuF33CtChY3Ru7xHZOtXy2bWTIraGqTKXsQKVqqT62P2GeJ6xh8KhUeCKN6Droq1WHZVebEhbnP-mFAt39cMWXCWTc3VHm8La76wUxjGMT2hqkPimE2XVvCKBRjoqDusmq0B7r-s8BtJbYPgl7djDzTNa8rTUCtp3cHoAMoV8tC48pUVn-"/>
+</div>
+</div>
+</header>
+<!-- TopAppBar Filter Engine -->
+<div class="sticky top-[44px] w-full z-40 flex items-center justify-between bg-surface-container dark:bg-surface-container border-b border-outline-variant shadow-sm px-margin-edge py-2 flex-wrap gap-4">
+<div class="flex items-center gap-gutter text-label-sm font-label-sm">
+<span class="text-on-surface font-bold">Filter Engine</span>
+<nav class="flex gap-4">
+<button class="text-secondary font-bold border-b-2 border-secondary pb-1 px-1">Date Range</button>
+<button class="text-on-surface-variant hover:text-primary px-1">Region</button>
+<button class="text-on-surface-variant hover:text-primary px-1">Branch</button>
+</nav>
+</div>
+<div class="flex items-center gap-2">
+<button class="h-touch-target px-4 text-label-sm font-label-sm text-on-surface-variant border border-outline-variant rounded hover:bg-surface-variant transition-colors">Clear</button>
+<button class="h-touch-target px-4 text-label-sm font-label-sm bg-secondary text-on-secondary rounded hover:bg-secondary-fixed transition-colors">Apply Filters</button>
+</div>
+</div>
+<!-- Main Content Canvas -->
+<main class="flex-1 p-margin-edge pt-8 flex flex-col gap-widget-gap">
+<div class="flex justify-between items-end mb-4">
+<div>
+<h1 class="text-display-sm font-display-sm text-on-surface">Executive Overview</h1>
+<p class="text-body-md font-body-md text-on-surface-variant mt-1">Single Source of Truth for Global Sales Performance</p>
+</div>
+</div>
+<!-- Global Scorecards -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-widget-gap">
+<!-- Total Sales -->
+<div class="bg-surface-card rounded-xl p-6 border border-outline-variant relative overflow-hidden">
+<div class="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full -mr-10 -mt-10 blur-2xl"></div>
+<div class="flex flex-col gap-2 relative z-10">
+<span class="text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">Total Sales (YTD)</span>
+<div class="flex items-baseline gap-2">
+<span class="text-display-sm font-display-sm text-on-surface font-data-mono">Rp 42.5B</span>
+</div>
+<div class="flex items-center gap-1 mt-2">
+<span class="text-label-sm font-label-sm text-performance-champion flex items-center bg-performance-champion/10 px-2 py-1 rounded">
+<span class="material-symbols-outlined text-[14px]">trending_up</span> +12.4% vs LY
+                            </span>
+<span class="text-label-sm font-label-sm text-on-surface-variant ml-2">Target: 40B</span>
+</div>
+</div>
+</div>
+<!-- Average Sales -->
+<div class="bg-surface-card rounded-xl p-6 border border-outline-variant relative overflow-hidden">
+<div class="absolute top-0 right-0 w-32 h-32 bg-secondary/5 rounded-full -mr-10 -mt-10 blur-2xl"></div>
+<div class="flex flex-col gap-2 relative z-10">
+<span class="text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">Avg Sales / Day</span>
+<div class="flex items-baseline gap-2">
+<span class="text-display-sm font-display-sm text-on-surface font-data-mono">Rp 145M</span>
+</div>
+<div class="flex items-center gap-1 mt-2">
+<span class="text-label-sm font-label-sm text-performance-healthy flex items-center bg-performance-healthy/10 px-2 py-1 rounded">
+<span class="material-symbols-outlined text-[14px]">trending_up</span> +5.2% vs MTD
+                            </span>
+</div>
+</div>
+</div>
+<!-- Growth -->
+<div class="bg-surface-card rounded-xl p-6 border border-outline-variant relative overflow-hidden">
+<div class="absolute top-0 right-0 w-32 h-32 bg-performance-warning/5 rounded-full -mr-10 -mt-10 blur-2xl"></div>
+<div class="flex flex-col gap-2 relative z-10">
+<span class="text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">% Growth (MoM)</span>
+<div class="flex items-baseline gap-2">
+<span class="text-display-sm font-display-sm text-on-surface font-data-mono">8.7%</span>
+</div>
+<div class="flex items-center gap-1 mt-2">
+<span class="text-label-sm font-label-sm text-performance-warning flex items-center bg-performance-warning/10 px-2 py-1 rounded">
+<span class="material-symbols-outlined text-[14px]">trending_down</span> -1.2% vs Target
+                            </span>
+</div>
+</div>
+</div>
+</div>
+<!-- Bento Grid Layout for Charts -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-widget-gap h-auto lg:h-[400px]">
+<!-- Donut Chart: Regional Contribution -->
+<div class="bg-surface-card rounded-xl border border-outline-variant p-6 flex flex-col lg:col-span-1">
+<h3 class="text-headline-md font-headline-md mb-6">Sales by Region</h3>
+<div class="flex-1 flex items-center justify-center relative">
+<!-- CSS Donut Representation -->
+<div class="w-48 h-48 rounded-full border-[16px] border-surface-container relative flex items-center justify-center" style="border-top-color: #3B82F6; border-right-color: #22C55E; border-bottom-color: #F59E0B; border-left-color: #3B82F6; transform: rotate(45deg);">
+<div class="absolute inset-0 m-auto w-32 h-32 bg-surface-card rounded-full" style="transform: rotate(-45deg);">
+<div class="flex flex-col items-center justify-center h-full">
+<span class="text-headline-md font-headline-md text-on-surface font-data-mono">100%</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Total</span>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-4 flex flex-col gap-2">
+<div class="flex justify-between items-center text-label-sm font-label-sm">
+<div class="flex items-center gap-2"><div class="w-3 h-3 rounded-sm bg-performance-champion"></div><span>Jabodetabek</span></div>
+<span class="font-data-mono">45%</span>
+</div>
+<div class="flex justify-between items-center text-label-sm font-label-sm">
+<div class="flex items-center gap-2"><div class="w-3 h-3 rounded-sm bg-performance-healthy"></div><span>Jawa Barat</span></div>
+<span class="font-data-mono">30%</span>
+</div>
+<div class="flex justify-between items-center text-label-sm font-label-sm">
+<div class="flex items-center gap-2"><div class="w-3 h-3 rounded-sm bg-performance-warning"></div><span>Jawa Timur</span></div>
+<span class="font-data-mono">25%</span>
+</div>
+</div>
+</div>
+<!-- Line Chart: Sales Trend -->
+<div class="bg-surface-card rounded-xl border border-outline-variant p-6 flex flex-col lg:col-span-2">
+<div class="flex justify-between items-center mb-6">
+<h3 class="text-headline-md font-headline-md">Sales Trend (MTD)</h3>
+<div class="flex gap-2">
+<span class="text-label-sm font-label-sm flex items-center gap-1"><div class="w-2 h-2 bg-secondary rounded-full"></div> Actual</span>
+<span class="text-label-sm font-label-sm flex items-center gap-1 text-on-surface-variant"><div class="w-2 h-2 bg-outline rounded-full"></div> Target</span>
+</div>
+</div>
+<div class="flex-1 w-full relative chart-bg rounded border border-outline-variant/50 p-4 flex items-end gap-1">
+<!-- Abstract Line Chart Visualization via bars to represent nodes -->
+<div class="h-full w-full flex items-end justify-between px-2 relative">
+<!-- Target Line -->
+<div class="absolute top-1/3 left-0 w-full border-t border-dashed border-outline-variant z-0"></div>
+<div class="w-1/12 h-[40%] bg-secondary/20 border-t-2 border-secondary relative z-10 hover:bg-secondary/40 transition-colors"></div>
+<div class="w-1/12 h-[50%] bg-secondary/20 border-t-2 border-secondary relative z-10 hover:bg-secondary/40 transition-colors"></div>
+<div class="w-1/12 h-[45%] bg-secondary/20 border-t-2 border-secondary relative z-10 hover:bg-secondary/40 transition-colors"></div>
+<div class="w-1/12 h-[60%] bg-secondary/20 border-t-2 border-secondary relative z-10 hover:bg-secondary/40 transition-colors"></div>
+<div class="w-1/12 h-[75%] bg-performance-champion/30 border-t-2 border-performance-champion relative z-10 hover:bg-performance-champion/50 transition-colors"></div>
+<div class="w-1/12 h-[70%] bg-performance-champion/30 border-t-2 border-performance-champion relative z-10 hover:bg-performance-champion/50 transition-colors"></div>
+<div class="w-1/12 h-[85%] bg-performance-champion/30 border-t-2 border-performance-champion relative z-10 hover:bg-performance-champion/50 transition-colors"></div>
+</div>
+</div>
+<div class="flex justify-between mt-2 text-label-sm font-label-sm text-on-surface-variant px-2">
+<span>W1</span><span>W2</span><span>W3</span><span>W4</span>
+</div>
+</div>
+</div>
+<!-- Stacked Bar Chart: Store Maturity -->
+<div class="bg-surface-card rounded-xl border border-outline-variant p-6 mt-4">
+<h3 class="text-headline-md font-headline-md mb-6">Store Maturity Analytics</h3>
+<div class="flex flex-col gap-4">
+<!-- Row 1 -->
+<div class="flex items-center gap-4">
+<span class="w-24 text-label-sm font-label-sm text-on-surface-variant">Mature (>2Y)</span>
+<div class="flex-1 h-8 bg-surface-container flex rounded overflow-hidden">
+<div class="h-full bg-performance-champion w-[70%] flex items-center px-2 text-label-sm font-label-sm font-data-mono text-white">70%</div>
+<div class="h-full bg-performance-healthy w-[20%] flex items-center px-2 text-label-sm font-label-sm font-data-mono text-on-primary">20%</div>
+<div class="h-full bg-performance-warning w-[10%] flex items-center px-2 text-label-sm font-label-sm font-data-mono text-on-primary">10%</div>
+</div>
+</div>
+<!-- Row 2 -->
+<div class="flex items-center gap-4">
+<span class="w-24 text-label-sm font-label-sm text-on-surface-variant">Stabil (1-2Y)</span>
+<div class="flex-1 h-8 bg-surface-container flex rounded overflow-hidden">
+<div class="h-full bg-performance-champion w-[40%] flex items-center px-2 text-label-sm font-label-sm font-data-mono text-white">40%</div>
+<div class="h-full bg-performance-healthy w-[40%] flex items-center px-2 text-label-sm font-label-sm font-data-mono text-on-primary">40%</div>
+<div class="h-full bg-performance-critical w-[20%] flex items-center px-2 text-label-sm font-label-sm font-data-mono text-white">20%</div>
+</div>
+</div>
+<!-- Row 3 -->
+<div class="flex items-center gap-4">
+<span class="w-24 text-label-sm font-label-sm text-on-surface-variant">Growth (<1Y)</span>
+<div class="flex-1 h-8 bg-surface-container flex rounded overflow-hidden">
+<div class="h-full bg-performance-champion w-[20%] flex items-center px-2 text-label-sm font-label-sm font-data-mono text-white">20%</div>
+<div class="h-full bg-performance-healthy w-[30%] flex items-center px-2 text-label-sm font-label-sm font-data-mono text-on-primary">30%</div>
+<div class="h-full bg-performance-warning w-[50%] flex items-center px-2 text-label-sm font-label-sm font-data-mono text-on-primary">50%</div>
+</div>
+</div>
+</div>
+<div class="flex justify-center gap-6 mt-6">
+<span class="text-label-sm font-label-sm flex items-center gap-2"><div class="w-3 h-3 rounded bg-performance-champion"></div> Champion (>100%)</span>
+<span class="text-label-sm font-label-sm flex items-center gap-2"><div class="w-3 h-3 rounded bg-performance-healthy"></div> Healthy (90-100%)</span>
+<span class="text-label-sm font-label-sm flex items-center gap-2"><div class="w-3 h-3 rounded bg-performance-warning"></div> Warning (80-90%)</span>
+<span class="text-label-sm font-label-sm flex items-center gap-2"><div class="w-3 h-3 rounded bg-performance-critical"></div> Critical (<80%)</span>
+</div>
+</div>
+</main>
+</div>
+</body></html>
