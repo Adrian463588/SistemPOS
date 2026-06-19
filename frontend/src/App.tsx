@@ -1,16 +1,47 @@
-import React, { useState } from 'react';
-import { AppStateProvider } from './context/AppStateContext';
+import React, { useState, useEffect } from 'react';
+import { AppStateProvider, useAppState } from './context/AppStateContext';
 import { SideNavBar } from './components/layout/SideNavBar';
 import { TopAppBar } from './components/layout/TopAppBar';
 import { ExecutiveOverview } from './components/pages/ExecutiveOverview';
 import { RegionalMatrix } from './components/pages/RegionalMatrix';
 import { BranchTracker } from './components/pages/BranchTracker';
 import { AdminPanel } from './components/pages/AdminPanel';
+import { LoginPage } from './components/pages/LoginPage';
 
 export const AppContent: React.FC = () => {
+  const { isAuthenticated, role, isLoadingMeta } = useAppState();
   const [activeTab, setActiveTab] = useState<string>('overview');
 
+  // Adjust active tab based on user role RBAC constraints
+  useEffect(() => {
+    if (isAuthenticated) {
+      if (role === 'Andi') {
+        setActiveTab('branch');
+      } else {
+        setActiveTab('overview');
+      }
+    }
+  }, [role, isAuthenticated]);
+
+  if (!isAuthenticated) {
+    return <LoginPage />;
+  }
+
+  if (isLoadingMeta) {
+    return (
+      <div className="min-h-screen w-full bg-surface-dim text-on-surface flex flex-col items-center justify-center gap-4">
+        <span className="material-symbols-outlined animate-spin text-[48px] text-secondary">sync</span>
+        <h2 className="text-headline-md font-medium text-on-surface-variant">Loading workspace metrics...</h2>
+      </div>
+    );
+  }
+
   const renderActivePage = () => {
+    // RBAC Route protection: prevent Andi from viewing C-level overview
+    if (role === 'Andi' && (activeTab === 'overview' || activeTab === 'regional')) {
+      return <BranchTracker />;
+    }
+
     switch (activeTab) {
       case 'overview':
         return <ExecutiveOverview />;
@@ -23,6 +54,14 @@ export const AppContent: React.FC = () => {
       default:
         return <ExecutiveOverview />;
     }
+  };
+
+  // Helper to check if a tab is allowed for the active user role
+  const isTabAllowed = (tab: string) => {
+    if (role === 'Andi') {
+      return tab === 'branch' || tab === 'admin';
+    }
+    return true;
   };
 
   return (
@@ -46,43 +85,51 @@ export const AppContent: React.FC = () => {
         </main>
       </div>
 
-      {/* Bottom NavBar (Mobile Layout) */}
+      {/* Bottom NavBar (Mobile Layout) - RBAC filtered */}
       <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-surface-container-low border-t border-outline-variant flex justify-around items-center h-16 z-50 select-none">
-        <div 
-          onClick={() => setActiveTab('overview')}
-          className={`flex flex-col items-center justify-center w-full h-full cursor-pointer transition-colors ${
-            activeTab === 'overview' ? 'text-performance-champion border-t-2 border-performance-champion bg-primary-container' : 'text-on-surface-variant'
-          }`}
-        >
-          <span className={`material-symbols-outlined ${activeTab === 'overview' ? 'fill' : ''}`}>dashboard</span>
-        </div>
+        {isTabAllowed('overview') && (
+          <div 
+            onClick={() => setActiveTab('overview')}
+            className={`flex flex-col items-center justify-center w-full h-full cursor-pointer transition-colors ${
+              activeTab === 'overview' ? 'text-performance-champion border-t-2 border-performance-champion bg-primary-container' : 'text-on-surface-variant'
+            }`}
+          >
+            <span className={`material-symbols-outlined ${activeTab === 'overview' ? 'fill' : ''}`}>dashboard</span>
+          </div>
+        )}
         
-        <div 
-          onClick={() => setActiveTab('regional')}
-          className={`flex flex-col items-center justify-center w-full h-full cursor-pointer transition-colors ${
-            activeTab === 'regional' ? 'text-performance-champion border-t-2 border-performance-champion bg-primary-container' : 'text-on-surface-variant'
-          }`}
-        >
-          <span className={`material-symbols-outlined ${activeTab === 'regional' ? 'fill' : ''}`}>map</span>
-        </div>
+        {isTabAllowed('regional') && (
+          <div 
+            onClick={() => setActiveTab('regional')}
+            className={`flex flex-col items-center justify-center w-full h-full cursor-pointer transition-colors ${
+              activeTab === 'regional' ? 'text-performance-champion border-t-2 border-performance-champion bg-primary-container' : 'text-on-surface-variant'
+            }`}
+          >
+            <span className={`material-symbols-outlined ${activeTab === 'regional' ? 'fill' : ''}`}>map</span>
+          </div>
+        )}
         
-        <div 
-          onClick={() => setActiveTab('branch')}
-          className={`flex flex-col items-center justify-center w-full h-full cursor-pointer transition-colors ${
-            activeTab === 'branch' ? 'text-performance-champion border-t-2 border-performance-champion bg-primary-container' : 'text-on-surface-variant'
-          }`}
-        >
-          <span className={`material-symbols-outlined ${activeTab === 'branch' ? 'fill' : ''}`}>storefront</span>
-        </div>
+        {isTabAllowed('branch') && (
+          <div 
+            onClick={() => setActiveTab('branch')}
+            className={`flex flex-col items-center justify-center w-full h-full cursor-pointer transition-colors ${
+              activeTab === 'branch' ? 'text-performance-champion border-t-2 border-performance-champion bg-primary-container' : 'text-on-surface-variant'
+            }`}
+          >
+            <span className={`material-symbols-outlined ${activeTab === 'branch' ? 'fill' : ''}`}>storefront</span>
+          </div>
+        )}
         
-        <div 
-          onClick={() => setActiveTab('admin')}
-          className={`flex flex-col items-center justify-center w-full h-full cursor-pointer transition-colors ${
-            activeTab === 'admin' ? 'text-performance-champion border-t-2 border-performance-champion bg-primary-container' : 'text-on-surface-variant'
-          }`}
-        >
-          <span className={`material-symbols-outlined ${activeTab === 'admin' ? 'fill' : ''}`}>admin_panel_settings</span>
-        </div>
+        {isTabAllowed('admin') && (
+          <div 
+            onClick={() => setActiveTab('admin')}
+            className={`flex flex-col items-center justify-center w-full h-full cursor-pointer transition-colors ${
+              activeTab === 'admin' ? 'text-performance-champion border-t-2 border-performance-champion bg-primary-container' : 'text-on-surface-variant'
+            }`}
+          >
+            <span className={`material-symbols-outlined ${activeTab === 'admin' ? 'fill' : ''}`}>admin_panel_settings</span>
+          </div>
+        )}
       </nav>
     </div>
   );

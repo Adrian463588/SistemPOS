@@ -5,13 +5,11 @@ import { ANCHOR_DATE } from '../../services/mockDataSeeder';
 
 export const TopAppBar: React.FC = () => {
   const {
-    role,
-    rolesList,
     currentRoleProfile,
-    setRole,
     filters,
     setFilters,
-    resetToDefaults
+    resetToDefaults,
+    logout
   } = useAppState();
 
   const { selectableRegionals, selectableBranches } = useSalesData();
@@ -80,30 +78,23 @@ export const TopAppBar: React.FC = () => {
             <span className="material-symbols-outlined text-[16px] text-on-surface-variant">arrow_drop_down</span>
           </div>
 
-          {/* Role Dropdown Menu */}
+          {/* User Profile dropdown */}
           {showRoleDropdown && (
-            <div className="absolute right-0 top-12 w-64 bg-surface-card border border-outline-variant rounded-xl shadow-xl z-50 overflow-hidden py-1">
-              <div className="px-4 py-2 border-b border-outline-variant bg-surface-container">
-                <span className="text-xs font-bold text-on-surface-variant uppercase tracking-wider">Switch User Persona (RBAC)</span>
+            <div className="absolute right-0 top-12 w-56 bg-surface-card border border-outline-variant rounded-xl shadow-xl z-50 overflow-hidden py-2 flex flex-col">
+              <div className="px-4 py-2 border-b border-outline-variant flex flex-col">
+                <span className="text-sm font-bold text-on-surface">{currentRoleProfile.name}</span>
+                <span className="text-xs text-on-surface-variant">{currentRoleProfile.title}</span>
               </div>
-              {rolesList.map(r => (
-                <div
-                  key={r.role}
-                  onClick={() => {
-                    setRole(r.role);
-                    setShowRoleDropdown(false);
-                  }}
-                  className={`flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-surface-container-highest transition-colors ${
-                    role === r.role ? 'bg-primary-container border-l-4 border-performance-champion' : ''
-                  }`}
-                >
-                  <img src={r.avatar} alt={r.name} className="w-8 h-8 rounded-full object-cover border border-outline-variant" />
-                  <div className="text-left">
-                    <p className={`text-sm ${role === r.role ? 'font-bold text-performance-champion' : 'text-on-surface'}`}>{r.name}</p>
-                    <p className="text-xs text-on-surface-variant">{r.title}</p>
-                  </div>
-                </div>
-              ))}
+              <button
+                onClick={() => {
+                  logout();
+                  setShowRoleDropdown(false);
+                }}
+                className="w-full text-left px-4 py-2.5 text-sm text-performance-critical hover:bg-error-container/5 flex items-center gap-2 transition-colors mt-1"
+              >
+                <span className="material-symbols-outlined text-[18px]">logout</span>
+                Sign Out
+              </button>
             </div>
           )}
         </div>

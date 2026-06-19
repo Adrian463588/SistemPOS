@@ -18,6 +18,9 @@ interface AppStateContextType {
   metaError: string | null;
   reloadTrigger: number;
   triggerReload: () => void;
+  isAuthenticated: boolean;
+  login: (username: string) => Promise<void>;
+  logout: () => void;
 }
 
 const AppStateContext = createContext<AppStateContextType | undefined>(undefined);
@@ -53,6 +56,10 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [role, setRoleState] = useState<RoleType>(() => {
     const saved = localStorage.getItem('app_role');
     return (saved as RoleType) || 'Budi';
+  });
+
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
+    return !!localStorage.getItem('auth_token');
   });
 
   const [regionals, setRegionals] = useState<Regional[]>([]);
@@ -100,9 +107,11 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       setRegionals(regs);
       setBranches(brs);
       setTargets(tgts);
+      setIsAuthenticated(true);
     } catch (err: any) {
       console.error('Authentication or metadata load failed:', err);
       setMetaError(err.message || 'Failed to authenticate with backend.');
+      setIsAuthenticated(false);
     } finally {
       setIsLoadingMeta(false);
     }
@@ -140,9 +149,72 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     triggerReload();
   };
 
-  // Perform initial load
+  // Real credentials login function
+  const login = async (username: string) => {
+    setIsLoadingMeta(true);
+    setMetaError(null);
+    try {
+      const loginRes = await apiService.login(username); // Wait, apiService.login already passes 'password123' if using default seeder.
+      localStorage.setItem('auth_token', loginRes.token);
+      localStorage.setItem('user_profile', JSON.stringify(loginRes.user));
+      localStorage.setItem('app_role', loginRes.user.role);
+
+      setRoleState(loginRes.user.role);
+
+      // Now fetch metadata regionals, branches, and targets with the new auth headers active
+      const [regs, brs, tgts] = await Promise.all([
+        apiService.getMetaRegionals(),
+        apiService.getMetaBranches(),
+        apiService.getTargets()
+      ]);
+
+      setRegionals(regs);
+      setBranches(brs);
+      setTargets(tgts);
+
+      // Set filters based on role
+      const profile = rolesList.find(r => r.role === loginRes.user.role)!;
+      setFilters({
+        startDate: '2026-06-01',
+        endDate: '2026-06-19',
+        regionalId: profile.allowedRegionalId || 'all',
+        branchId: profile.allowedBranchId || 'all'
+      });
+
+      setIsAuthenticated(true);
+      triggerReload();
+    } catch (err: any) {
+      console.error('Login failed:', err);
+      setMetaError(err.message || 'Invalid username or password.');
+      setIsAuthenticated(false);
+      throw err;
+    } finally {
+      setIsLoadingMeta(false);
+    }
+  };
+
+  // Logout function
+  const logout = () => {
+    localStorage.removeItem('auth_token');
+    localStorage.removeItem('user_profile');
+    localStorage.removeItem('app_role');
+    setRegionals([]);
+    setBranches([]);
+    setTargets([]);
+    setIsAuthenticated(false);
+  };
+
+  // Perform initial load if token exists on mount
   useEffect(() => {
-    authenticateAndFetchMeta(role);
+    const token = localStorage.getItem('auth_token');
+    const savedRole = localStorage.getItem('app_role') as RoleType;
+    if (token && savedRole) {
+      setRoleState(savedRole);
+      authenticateAndFetchMeta(savedRole);
+    } else {
+      setIsAuthenticated(false);
+      setIsLoadingMeta(false);
+    }
   }, []);
 
   // Reload targets list when reloadTrigger shifts
@@ -155,10 +227,10 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         console.error('Failed to reload targets:', err);
       }
     };
-    if (localStorage.getItem('auth_token')) {
+    if (isAuthenticated) {
       fetchTargetsOnly();
     }
-  }, [reloadTrigger]);
+  }, [reloadTrigger, isAuthenticated]);
 
   // Update target config
   const updateBranchTargets = async (branchId: string, weekday: number, weekend: number, holiday: number) => {
@@ -197,7 +269,10 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       isLoadingMeta,
       metaError,
       reloadTrigger,
-      triggerReload
+      triggerReload,
+      isAuthenticated,
+      login,
+      logout
     }}>
       {children}
     </AppStateContext.Provider>
